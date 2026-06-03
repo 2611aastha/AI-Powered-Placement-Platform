@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal — PlaceAI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="studentApp">
+  <nav class="navbar">
+    <div class="logo">🎓 PlaceAI</div>
+    <nav>
+      <a href="#" onclick="showSection('dashboard')" class="active">Dashboard</a>
+      <a href="#" onclick="showSection('jobs')">Browse Jobs</a>
+      <a href="#" onclick="showSection('applications')">My Applications</a>
+      <a href="#" onclick="showSection('profile')">Profile</a>
+    </nav>
+    <div class="user-info">
+      <span id="stuName"></span>
+      <span class="badge badge-purple">student</span>
+      <button class="btn btn-sm btn-secondary" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-item active" onclick="showSection('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="sidebar-item" onclick="showSection('jobs')"><span class="icon">💼</span> Browse Jobs</div>
+      <div class="sidebar-item" onclick="showSection('applications')"><span class="icon">📋</span> My Applications</div>
+      <div class="sidebar-item" onclick="showSection('profile')"><span class="icon">👤</span> My Profile</div>
+      <div class="sidebar-item" onclick="showSection('aiMatch')"><span class="icon">🤖</span> AI Job Match</div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD SECTION -->
+      <section id="sec-dashboard">
+        <h2 style="margin-bottom:1.5rem">Student Dashboard</h2>
+        <div class="stats-grid" id="stuStats">
+          <div class="stat-card"><div class="stat-icon purple">📋</div><div><div class="stat-val" id="statApplied">0</div><div class="stat-label">Applications Sent</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">⏳</div><div><div class="stat-val" id="statShortlisted">0</div><div class="stat-label">Shortlisted</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-val" id="statSelected">0</div><div class="stat-label">Selected</div></div></div>
+          <div class="stat-card"><div class="stat-icon cyan">💼</div><div><div class="stat-val" id="statJobs">–</div><div class="stat-label">Jobs Available</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Application Progress</span></div>
+          <div id="appProgressList"><p style="color:var(--text-muted);font-size:0.875rem">No applications yet. <a href="#" onclick="showSection('jobs')" style="color:var(--primary)">Browse jobs →</a></p></div>
+        </div>
+
+        <div class="card" style="margin-top:1rem">
+          <div class="card-header"><span class="card-title">🤖 AI Recommended Jobs</span><span class="badge badge-purple">Beta</span></div>
+          <div id="aiRecommendations"><p style="color:var(--text-muted);font-size:0.875rem">Complete your profile to get AI recommendations.</p></div>
+        </div>
+      </section>
+
+      <!-- JOBS SECTION -->
+      <section id="sec-jobs" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <h2>Job Listings</h2>
+          <div style="display:flex;gap:0.5rem">
+            <input id="jobSearch" placeholder="Search jobs..." style="width:200px" oninput="filterJobs()">
+            <select id="jobTypeFilter" onchange="filterJobs()">
+              <option value="">All Types</option>
+              <option value="full-time">Full-time</option>
+              <option value="internship">Internship</option>
+              <option value="part-time">Part-time</option>
+            </select>
+          </div>
+        </div>
+        <div class="job-grid" id="jobGrid"><p style="color:var(--text-muted)">Loading jobs...</p></div>
+      </section>
+
+      <!-- JOB DETAIL SECTION -->
+      <section id="sec-jobDetail" style="display:none">
+        <div style="max-width:700px">
+          <button class="btn btn-secondary btn-sm" onclick="showSection('jobs')" style="margin-bottom:1rem">← Back to Jobs</button>
+          <div class="card" id="jobDetailCard"></div>
+        </div>
+      </section>
+
+      <!-- APPLICATIONS SECTION -->
+      <section id="sec-applications" style="display:none">
+        <h2 style="margin-bottom:1.5rem">My Applications</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Job Title</th><th>Company</th><th>Type</th><th>Status</th><th>Applied On</th></tr></thead>
+              <tbody id="myAppsTable"><tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE SECTION -->
+      <section id="sec-profile" style="display:none">
+        <div style="max-width:620px">
+          <h2 style="margin-bottom:1.5rem">My Profile</h2>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">
+              <div id="avatarCircle" style="width:60px;height:60px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.5rem;font-weight:700">S</div>
+              <div><h3 id="profileName">–</h3><p style="color:var(--text-muted);font-size:0.875rem" id="profileEmail">–</p><span class="badge badge-purple" style="margin-top:4px">Student</span></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Roll Number</label><input id="pRoll" placeholder="e.g. 2021CSE001"></div>
+              <div class="form-group"><label>Branch</label>
+                <select id="pBranch">
+                  <option value="">Select Branch</option>
+                  <option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>CGPA</label><input type="number" id="pCGPA" step="0.01" min="0" max="10" placeholder="e.g. 8.5"></div>
+              <div class="form-group"><label>Year of Graduation</label><input type="number" id="pYear" placeholder="e.g. 2026"></div>
+            </div>
+            <div class="form-group"><label>Skills (comma separated)</label><input id="pSkills" placeholder="Python, React, SQL, Machine Learning"></div>
+            <div class="form-group"><label>LinkedIn URL</label><input id="pLinkedin" placeholder="https://linkedin.com/in/yourname"></div>
+            <div class="form-group"><label>GitHub URL</label><input id="pGithub" placeholder="https://github.com/yourname"></div>
+            <div class="form-group">
+              <label>Placement Status</label>
+              <select id="pStatus">
+                <option value="not_placed">Not Placed</option>
+                <option value="pending">Pending / In Process</option>
+                <option value="placed">Placed ✅</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:0.75rem">
+              <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+              <button class="btn btn-secondary" onclick="loadProfile()">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI MATCH SECTION -->
+      <section id="sec-aiMatch" style="display:none">
+        <h2 style="margin-bottom:1.5rem">🤖 AI Job Matching</h2>
+        <div class="card">
+          <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem">Enter your skills and the AI will find the best matching jobs for you.</p>
+          <div class="form-group">
+            <label>Your Skills</label>
+            <input id="aiSkillInput" placeholder="e.g. Python, Machine Learning, SQL" style="margin-bottom:0.75rem">
+          </div>
+          <button class="btn btn-primary" onclick="runAIMatch()">🔍 Find Matching Jobs</button>
+        </div>
+        <div id="aiMatchResults" style="margin-top:1rem"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const API = '';
+let allJobs = [];
+let currentUser = null;
+
+// ── Auth Guard ──
+window.onload = () => {
+  const user = localStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  if (!user || !token) return window.location.href = 'index.html';
+  currentUser = JSON.parse(user);
+  if (currentUser.role !== 'student') return window.location.href = 'index.html';
+  document.getElementById('stuName').textContent = currentUser.name;
+  document.getElementById('avatarCircle').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  loadDashboard();
+  fetchJobs();
+};
+
+function logout() {
+  localStorage.clear();
+  window.location.href = 'index.html';
+}
+
+// ── Section switcher ──
+function showSection(name) {
+  document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).style.display = 'block';
+  const sideItems = document.querySelectorAll('.sidebar-item');
+  const map = { dashboard:0, jobs:1, applications:2, profile:3, aiMatch:4 };
+  if (map[name] !== undefined) sideItems[map[name]].classList.add('active');
+  if (name === 'applications') loadMyApplications();
+  if (name === 'profile') loadProfile();
+  if (name === 'dashboard') loadDashboard();
+}
+
+// ── Dashboard ──
+async function loadDashboard() {
+  const res = await apiFetch('/api/applications/my');
+  const apps = await res.json();
+  if (!Array.isArray(apps)) return;
+  document.getElementById('statApplied').textContent = apps.length;
+  document.getElementById('statShortlisted').textContent = apps.filter(a => a.status === 'shortlisted').length;
+  document.getElementById('statSelected').textContent = apps.filter(a => a.status === 'selected').length;
+  document.getElementById('statJobs').textContent = allJobs.length || '–';
+
+  const list = document.getElementById('appProgressList');
+  if (!apps.length) {
+    list.innerHTML = `<p style="color:var(--text-muted);font-size:0.875rem">No applications yet. <a href="#" onclick="showSection('jobs')" style="color:var(--primary)">Browse jobs →</a></p>`;
+    return;
+  }
+  list.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Role</th><th>Company</th><th>Status</th></tr></thead>
+    <tbody>${apps.slice(0,5).map(a => `<tr>
+      <td>${a.job?.title || '—'}</td>
+      <td>${a.job?.company?.companyName || '—'}</td>
+      <td>${statusBadge(a.status)}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── Jobs ──
+async function fetchJobs() {
+  const res = await apiFetch('/api/jobs');
+  allJobs = await res.json();
+  if (!Array.isArray(allJobs)) allJobs = [];
+  document.getElementById('statJobs').textContent = allJobs.length;
+  renderJobs(allJobs);
+  renderAIRecommendations();
+}
+
+function renderJobs(jobs) {
+  const grid = document.getElementById('jobGrid');
+  if (!jobs.length) { grid.innerHTML = '<p style="color:var(--text-muted)">No jobs found.</p>'; return; }
+  grid.innerHTML = jobs.map(job => `
+    <div class="job-card" onclick="viewJobDetail('${job._id}')">
+      <div class="company-name">🏢 ${job.company?.companyName || 'Company'}</div>
+      <div class="job-title">${job.title}</div>
+      <div class="job-meta">
+        <span class="badge badge-blue">${job.type}</span>
+        <span class="badge badge-green">${job.salary || 'CTC TBD'}</span>
+        ${job.location ? `<span class="badge badge-purple">📍 ${job.location}</span>` : ''}
+      </div>
+      <div class="job-footer">
+        <span>CGPA ≥ ${job.eligibility?.minCGPA || 'Any'}</span>
+        <span>${job.deadline ? 'Due: ' + new Date(job.deadline).toLocaleDateString() : 'Open'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function filterJobs() {
+  const q = document.getElementById('jobSearch').value.toLowerCase();
+  const type = document.getElementById('jobTypeFilter').value;
+  renderJobs(allJobs.filter(j =>
+    (!q || j.title.toLowerCase().includes(q) || (j.company?.companyName||'').toLowerCase().includes(q)) &&
+    (!type || j.type === type)
+  ));
+}
+
+function viewJobDetail(id) {
+  const job = allJobs.find(j => j._id === id);
+  if (!job) return;
+  document.getElementById('jobDetailCard').innerHTML = `
+    <h2>${job.title}</h2>
+    <p style="color:var(--text-muted);margin:0.25rem 0 1rem">🏢 ${job.company?.companyName || '—'} · 📍 ${job.location || 'Location TBD'}</p>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem">
+      <span class="badge badge-blue">${job.type}</span>
+      <span class="badge badge-green">${job.salary || 'CTC TBD'}</span>
+      <span class="badge ${job.status === 'open' ? 'badge-green' : 'badge-red'}">${job.status}</span>
+    </div>
+    <h4 style="margin-bottom:0.5rem">Job Description</h4>
+    <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:1rem">${job.description || 'No description provided.'}</p>
+    <h4 style="margin-bottom:0.5rem">Eligibility Criteria</h4>
+    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.5rem">• Min CGPA: <strong>${job.eligibility?.minCGPA || 'Any'}</strong></p>
+    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1.25rem">• Branches: <strong>${job.eligibility?.branches?.join(', ') || 'All'}</strong></p>
+    ${job.deadline ? `<p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem">⏰ Application Deadline: <strong>${new Date(job.deadline).toLocaleDateString()}</strong></p>` : ''}
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-primary" onclick="applyJob('${job._id}')">Apply Now →</button>
+      <button class="btn btn-secondary" onclick="showSection('jobs')">← Back</button>
+    </div>`;
+  showSection('jobDetail');
+}
+
+async function applyJob(jobId) {
+  const res = await apiFetch('/api/applications', 'POST', { jobId });
+  const data = await res.json();
+  if (res.ok) { showToast('Applied successfully! ✅', 'success'); loadDashboard(); }
+  else showToast(data.msg || 'Error applying', 'error');
+}
+
+// ── My Applications ──
+async function loadMyApplications() {
+  const res = await apiFetch('/api/applications/my');
+  const apps = await res.json();
+  const tbody = document.getElementById('myAppsTable');
+  if (!Array.isArray(apps) || !apps.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No applications yet. Browse jobs to apply!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = apps.map(a => `<tr>
+    <td><strong>${a.job?.title || '—'}</strong></td>
+    <td>${a.job?.company?.companyName || '—'}</td>
+    <td><span class="badge badge-blue">${a.job?.type || '—'}</span></td>
+    <td>${statusBadge(a.status)}</td>
+    <td>${new Date(a.appliedAt).toLocaleDateString()}</td>
+  </tr>`).join('');
+}
+
+// ── Profile ──
+async function loadProfile() {
+  const res = await apiFetch('/api/students/profile');
+  if (!res.ok) return;
+  const p = await res.json();
+  if (!p) return;
+  document.getElementById('pRoll').value = p.rollNo || '';
+  document.getElementById('pBranch').value = p.branch || '';
+  document.getElementById('pCGPA').value = p.cgpa || '';
+  document.getElementById('pYear').value = p.graduationYear || '';
+  document.getElementById('pSkills').value = (p.skills || []).join(', ');
+  document.getElementById('pLinkedin').value = p.linkedin || '';
+  document.getElementById('pGithub').value = p.github || '';
+  document.getElementById('pStatus').value = p.placementStatus || 'not_placed';
+}
+
+async function saveProfile() {
+  const body = {
+    rollNo: document.getElementById('pRoll').value,
+    branch: document.getElementById('pBranch').value,
+    cgpa: parseFloat(document.getElementById('pCGPA').value) || 0,
+    graduationYear: document.getElementById('pYear').value,
+    skills: document.getElementById('pSkills').value.split(',').map(s => s.trim()).filter(Boolean),
+    linkedin: document.getElementById('pLinkedin').value,
+    github: document.getElementById('pGithub').value,
+    placementStatus: document.getElementById('pStatus').value
+  };
+  const res = await apiFetch('/api/students/profile', 'POST', body);
+  if (res.ok) showToast('Profile saved! ✅', 'success');
+  else showToast('Error saving profile', 'error');
+}
+
+// ── AI Match ──
+function renderAIRecommendations() {
+  const stuSkills = localStorage.getItem('stuSkills') || '';
+  if (!stuSkills || !allJobs.length) return;
+  const matches = matchJobs(stuSkills.split(',').map(s => s.trim().toLowerCase()));
+  const el = document.getElementById('aiRecommendations');
+  el.innerHTML = matches.slice(0, 3).map(j => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border)">
+      <div><strong>${j.title}</strong> <span style="color:var(--text-muted);font-size:0.8rem">@ ${j.company?.companyName || '—'}</span></div>
+      <span class="badge badge-green">Match: ${j.score}%</span>
+    </div>`).join('') || '<p style="color:var(--text-muted);font-size:0.875rem">Complete your profile skills to get recommendations.</p>';
+}
+
+function runAIMatch() {
+  const skills = document.getElementById('aiSkillInput').value;
+  if (!skills.trim()) return showToast('Enter your skills first', 'error');
+  localStorage.setItem('stuSkills', skills);
+  const matches = matchJobs(skills.split(',').map(s => s.trim().toLowerCase()));
+  const el = document.getElementById('aiMatchResults');
+  if (!matches.length) { el.innerHTML = '<div class="card"><p style="color:var(--text-muted)">No matching jobs found for these skills.</p></div>'; return; }
+  el.innerHTML = `<h3 style="margin-bottom:1rem">Matched Jobs (${matches.length})</h3>
+    <div class="job-grid">${matches.map(j => `
+      <div class="job-card" onclick="viewJobDetail('${j._id}')">
+        <div class="company-name">🏢 ${j.company?.companyName || '—'}</div>
+        <div class="job-title">${j.title}</div>
+        <div class="job-meta">
+          <span class="badge badge-green">🎯 ${j.score}% match</span>
+          <span class="badge badge-blue">${j.type}</span>
+        </div>
+        <div class="job-footer"><span>${j.salary || 'CTC TBD'}</span><span>CGPA ≥ ${j.eligibility?.minCGPA || 'Any'}</span></div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function matchJobs(userSkills) {
+  return allJobs.map(job => {
+    const desc = (job.title + ' ' + job.description + ' ' + (job.eligibility?.branches||[]).join(' ')).toLowerCase();
+    const matched = userSkills.filter(s => desc.includes(s));
+    const score = userSkills.length ? Math.round((matched.length / userSkills.length) * 100) : 0;
+    return { ...job, score };
+  }).filter(j => j.score > 0).sort((a, b) => b.score - a.score);
+}
+
+// ── Helpers ──
+async function apiFetch(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts);
+}
+
+function statusBadge(s) {
+  const map = { applied:'badge-blue', shortlisted:'badge-amber', interviewed:'badge-purple', selected:'badge-green', rejected:'badge-red', not_placed:'badge-red', pending:'badge-amber', placed:'badge-green' };
+  return `<span class="badge ${map[s]||'badge-blue'}">${s}</span>`;
+}
+
+function showToast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>

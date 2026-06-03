@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — PlaceAI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="adminApp">
+  <nav class="navbar">
+    <div class="logo">🎓 PlaceAI — Admin</div>
+    <nav>
+      <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+      <a href="#" onclick="showSection('students')">Students</a>
+      <a href="#" onclick="showSection('companies')">Companies</a>
+      <a href="#" onclick="showSection('jobs')">Jobs</a>
+    </nav>
+    <div class="user-info">
+      <span id="adminName"></span>
+      <span class="badge badge-red">admin</span>
+      <button class="btn btn-sm btn-secondary" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-item active" onclick="showSection('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="sidebar-item" onclick="showSection('students')"><span class="icon">👥</span> Students</div>
+      <div class="sidebar-item" onclick="showSection('companies')"><span class="icon">🏢</span> Companies</div>
+      <div class="sidebar-item" onclick="showSection('jobs')"><span class="icon">💼</span> All Jobs</div>
+      <div class="sidebar-item" onclick="showSection('applications')"><span class="icon">📋</span> Applications</div>
+      <div class="sidebar-item" onclick="showSection('reports')"><span class="icon">📈</span> Reports</div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <h2>Admin Dashboard</h2>
+          <span style="font-size:0.8rem;color:var(--text-muted)" id="lastUpdated"></span>
+        </div>
+
+        <div class="stats-grid" id="adminStats">
+          <div class="stat-card"><div class="stat-icon purple">👥</div><div><div class="stat-val" id="sTotalStudents">–</div><div class="stat-label">Total Students</div></div></div>
+          <div class="stat-card"><div class="stat-icon cyan">🏢</div><div><div class="stat-val" id="sTotalCompanies">–</div><div class="stat-label">Companies</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">💼</div><div><div class="stat-val" id="sTotalJobs">–</div><div class="stat-label">Active Jobs</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-val" id="sTotalPlaced">–</div><div class="stat-label">Students Placed</div></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Placement Rate</span></div>
+            <div style="margin-top:0.5rem">
+              <div style="display:flex;justify-content:space-between;font-size:0.875rem;margin-bottom:0.4rem">
+                <span>Progress</span><span id="placementPct">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="placementBar" style="width:0%"></div></div>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem" id="placementText">Loading...</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Platform Summary</span></div>
+            <div id="platformSummary" style="font-size:0.875rem;color:var(--text-muted)">Loading...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Registered Users</span>
+            <button class="btn btn-sm btn-secondary" onclick="showSection('students')">View All →</button>
+          </div>
+          <div id="recentUsersTable"><p style="color:var(--text-muted)">Loading...</p></div>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section id="sec-students" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <h2>All Students</h2>
+          <div style="display:flex;gap:0.5rem">
+            <input id="stuSearch" placeholder="Search name / branch..." style="width:220px" oninput="filterStudents()">
+            <select id="stuStatusFilter" onchange="filterStudents()">
+              <option value="">All Status</option>
+              <option value="not_placed">Not Placed</option>
+              <option value="pending">Pending</option>
+              <option value="placed">Placed</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Branch</th><th>CGPA</th><th>Skills</th><th>Status</th></tr></thead>
+              <tbody id="studentsTableBody"><tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPANIES -->
+      <section id="sec-companies" style="display:none">
+        <h2 style="margin-bottom:1.5rem">Registered Companies</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Company</th><th>Industry</th><th>Website</th><th>Jobs Posted</th></tr></thead>
+              <tbody id="companiesTableBody"><tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOBS -->
+      <section id="sec-jobs" style="display:none">
+        <h2 style="margin-bottom:1.5rem">All Job Listings</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Company</th><th>Type</th><th>Salary</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="jobsTableBody"><tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPLICATIONS -->
+      <section id="sec-applications" style="display:none">
+        <h2 style="margin-bottom:1.5rem">All Applications</h2>
+        <div class="card">
+          <p style="color:var(--text-muted);font-size:0.875rem">Overview of all student applications across all companies.</p>
+          <div class="table-wrap" style="margin-top:1rem">
+            <table>
+              <thead><tr><th>Student</th><th>Job</th><th>Company</th><th>Status</th><th>Applied On</th></tr></thead>
+              <tbody id="allAppsBody"><tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Loading applications...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="sec-reports" style="display:none">
+        <h2 style="margin-bottom:1.5rem">Placement Reports</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Branch-wise Placement</span></div>
+            <div id="branchReport"><p style="color:var(--text-muted);font-size:0.875rem">Loading...</p></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Application Status Split</span></div>
+            <div id="statusReport"><p style="color:var(--text-muted);font-size:0.875rem">Loading...</p></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="card-header"><span class="card-title">Export Data</span></div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="exportStudentsCSV()">📥 Export Students CSV</button>
+            <button class="btn btn-secondary" onclick="exportJobsCSV()">📥 Export Jobs CSV</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const API = '';
+let currentUser = null;
+let allStudents = [];
+let allJobs = [];
+let allCompanies = [];
+
+window.onload = () => {
+  const user = localStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  if (!user || !token) return window.location.href = 'index.html';
+  currentUser = JSON.parse(user);
+  if (currentUser.role !== 'admin') return window.location.href = 'index.html';
+  document.getElementById('adminName').textContent = currentUser.name;
+  document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+  loadAllData();
+};
+
+function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+function showSection(name) {
+  document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).style.display = 'block';
+  const map = { dashboard:0, students:1, companies:2, jobs:3, applications:4, reports:5 };
+  const items = document.querySelectorAll('.sidebar-item');
+  if (map[name] !== undefined) items[map[name]].classList.add('active');
+  if (name === 'students') renderStudentsTable(allStudents);
+  if (name === 'companies') renderCompaniesTable(allCompanies);
+  if (name === 'jobs') renderJobsTable(allJobs);
+  if (name === 'reports') renderReports();
+}
+
+async function loadAllData() {
+  const [statsRes, studentsRes, jobsRes, companiesRes] = await Promise.all([
+    apiFetch('/api/admin/stats'),
+    apiFetch('/api/students'),
+    apiFetch('/api/jobs'),
+    apiFetch('/api/companies')
+  ]);
+
+  const stats = await statsRes.json();
+  allStudents = await studentsRes.json(); if (!Array.isArray(allStudents)) allStudents = [];
+  allJobs = await jobsRes.json(); if (!Array.isArray(allJobs)) allJobs = [];
+  allCompanies = await companiesRes.json(); if (!Array.isArray(allCompanies)) allCompanies = [];
+
+  // Stats cards
+  document.getElementById('sTotalStudents').textContent = stats.totalStudents || allStudents.length;
+  document.getElementById('sTotalCompanies').textContent = allCompanies.length;
+  document.getElementById('sTotalJobs').textContent = stats.totalJobs || allJobs.length;
+  document.getElementById('sTotalPlaced').textContent = stats.placed || 0;
+
+  // Placement bar
+  const total = stats.totalStudents || allStudents.length || 1;
+  const placed = stats.placed || 0;
+  const pct = Math.round((placed / total) * 100);
+  document.getElementById('placementPct').textContent = pct + '%';
+  document.getElementById('placementBar').style.width = pct + '%';
+  document.getElementById('placementText').textContent = `${placed} out of ${total} students placed`;
+
+  // Summary
+  document.getElementById('platformSummary').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:0.4rem">
+      <div style="display:flex;justify-content:space-between"><span>Total Applications</span><strong>${stats.totalApplications || 0}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Open Jobs</span><strong>${allJobs.filter(j=>j.status==='open').length}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Closed Jobs</span><strong>${allJobs.filter(j=>j.status==='closed').length}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Registered Users</span><strong>${total + allCompanies.length}</strong></div>
+    </div>`;
+
+  // Recent users table
+  document.getElementById('recentUsersTable').innerHTML = allStudents.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Branch</th><th>CGPA</th><th>Status</th></tr></thead>
+      <tbody>${allStudents.slice(0,5).map(s => `<tr>
+        <td>${s.user?.name || '—'}</td>
+        <td>${s.user?.email || '—'}</td>
+        <td>${s.branch || '—'}</td>
+        <td>${s.cgpa || '—'}</td>
+        <td>${statusBadge(s.placementStatus || 'not_placed')}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : '<p style="color:var(--text-muted);font-size:0.875rem">No students registered yet.</p>';
+}
+
+function renderStudentsTable(data) {
+  const tbody = document.getElementById('studentsTableBody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No students found</td></tr>'; return; }
+  tbody.innerHTML = data.map(s => `<tr>
+    <td><strong>${s.user?.name || '—'}</strong></td>
+    <td>${s.user?.email || '—'}</td>
+    <td>${s.branch || '—'}</td>
+    <td>${s.cgpa || '—'}</td>
+    <td>${(s.skills||[]).slice(0,3).join(', ') || '—'}</td>
+    <td>${statusBadge(s.placementStatus || 'not_placed')}</td>
+  </tr>`).join('');
+}
+
+function filterStudents() {
+  const q = document.getElementById('stuSearch').value.toLowerCase();
+  const status = document.getElementById('stuStatusFilter').value;
+  renderStudentsTable(allStudents.filter(s =>
+    (!q || (s.user?.name||'').toLowerCase().includes(q) || (s.branch||'').toLowerCase().includes(q)) &&
+    (!status || s.placementStatus === status)
+  ));
+}
+
+function renderCompaniesTable(data) {
+  const tbody = document.getElementById('companiesTableBody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No companies registered</td></tr>'; return; }
+  tbody.innerHTML = data.map(c => `<tr>
+    <td><strong>${c.companyName || '—'}</strong></td>
+    <td>${c.industry || '—'}</td>
+    <td>${c.website ? `<a href="${c.website}" target="_blank" style="color:var(--primary)">${c.website}</a>` : '—'}</td>
+    <td>${(c.postedJobs||[]).length}</td>
+  </tr>`).join('');
+}
+
+function renderJobsTable(data) {
+  const tbody = document.getElementById('jobsTableBody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No jobs found</td></tr>'; return; }
+  tbody.innerHTML = data.map(j => `<tr>
+    <td><strong>${j.title}</strong></td>
+    <td>${j.company?.companyName || '—'}</td>
+    <td><span class="badge badge-blue">${j.type}</span></td>
+    <td>${j.salary || '—'}</td>
+    <td>${j.deadline ? new Date(j.deadline).toLocaleDateString() : '—'}</td>
+    <td><span class="badge ${j.status === 'open' ? 'badge-green' : 'badge-red'}">${j.status}</span></td>
+    <td><button class="btn btn-sm btn-danger" onclick="deleteJob('${j._id}')">Remove</button></td>
+  </tr>`).join('');
+}
+
+async function deleteJob(id) {
+  if (!confirm('Remove this job listing?')) return;
+  showToast('Job removal - connect DELETE /api/jobs/:id to enable', 'error');
+}
+
+function renderReports() {
+  // Branch-wise breakdown
+  const branchMap = {};
+  allStudents.forEach(s => {
+    const b = s.branch || 'Unknown';
+    if (!branchMap[b]) branchMap[b] = { total: 0, placed: 0 };
+    branchMap[b].total++;
+    if (s.placementStatus === 'placed') branchMap[b].placed++;
+  });
+  const branchEl = document.getElementById('branchReport');
+  const branches = Object.entries(branchMap);
+  branchEl.innerHTML = branches.length ? branches.map(([b, d]) => `
+    <div style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:0.875rem;margin-bottom:0.3rem">
+        <span><strong>${b}</strong></span>
+        <span>${d.placed}/${d.total} placed</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${d.total ? Math.round(d.placed/d.total*100) : 0}%"></div></div>
+    </div>`).join('') : '<p style="color:var(--text-muted);font-size:0.875rem">No student data yet.</p>';
+
+  // Status split
+  const statusCounts = { not_placed: 0, pending: 0, placed: 0 };
+  allStudents.forEach(s => { statusCounts[s.placementStatus || 'not_placed']++; });
+  document.getElementById('statusReport').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem">
+      ${[['not_placed','badge-red','Not Placed'],['pending','badge-amber','Pending'],['placed','badge-green','Placed']].map(([k,cls,label]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="badge ${cls}">${label}</span>
+          <strong>${statusCounts[k]}</strong>
+        </div>`).join('')}
+    </div>`;
+}
+
+function exportStudentsCSV() {
+  if (!allStudents.length) return showToast('No student data to export', 'error');
+  const rows = [['Name','Email','Branch','CGPA','Skills','Status']];
+  allStudents.forEach(s => rows.push([s.user?.name||'', s.user?.email||'', s.branch||'', s.cgpa||'', (s.skills||[]).join('; '), s.placementStatus||'']));
+  downloadCSV(rows, 'students_report.csv');
+}
+
+function exportJobsCSV() {
+  if (!allJobs.length) return showToast('No job data to export', 'error');
+  const rows = [['Title','Company','Type','Salary','Location','Status','Deadline']];
+  allJobs.forEach(j => rows.push([j.title, j.company?.companyName||'', j.type, j.salary||'', j.location||'', j.status, j.deadline ? new Date(j.deadline).toLocaleDateString() : '']));
+  downloadCSV(rows, 'jobs_report.csv');
+}
+
+function downloadCSV(rows, filename) {
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = filename;
+  a.click();
+  showToast('CSV downloaded! ✅', 'success');
+}
+
+async function apiFetch(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts);
+}
+
+function statusBadge(s) {
+  const map = { applied:'badge-blue', shortlisted:'badge-amber', interviewed:'badge-purple', selected:'badge-green', rejected:'badge-red', not_placed:'badge-red', pending:'badge-amber', placed:'badge-green' };
+  return `<span class="badge ${map[s]||'badge-blue'}">${s}</span>`;
+}
+
+function showToast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>

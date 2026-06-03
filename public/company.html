@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Portal — PlaceAI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="companyApp">
+  <nav class="navbar">
+    <div class="logo">🎓 PlaceAI</div>
+    <nav>
+      <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+      <a href="#" onclick="showSection('postJob')">Post Job</a>
+      <a href="#" onclick="showSection('myJobs')">My Jobs</a>
+      <a href="#" onclick="showSection('applicants')">Applicants</a>
+    </nav>
+    <div class="user-info">
+      <span id="compName"></span>
+      <span class="badge badge-blue">company</span>
+      <button class="btn btn-sm btn-secondary" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-item active" onclick="showSection('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="sidebar-item" onclick="showSection('postJob')"><span class="icon">➕</span> Post Job</div>
+      <div class="sidebar-item" onclick="showSection('myJobs')"><span class="icon">📄</span> My Job Postings</div>
+      <div class="sidebar-item" onclick="showSection('applicants')"><span class="icon">👥</span> Applicants</div>
+      <div class="sidebar-item" onclick="showSection('profile')"><span class="icon">🏢</span> Company Profile</div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard">
+        <h2 style="margin-bottom:1.5rem">Company Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon purple">📄</div><div><div class="stat-val" id="cStatJobs">0</div><div class="stat-label">Jobs Posted</div></div></div>
+          <div class="stat-card"><div class="stat-icon cyan">👥</div><div><div class="stat-val" id="cStatApps">0</div><div class="stat-label">Total Applicants</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">⏳</div><div><div class="stat-val" id="cStatShortlisted">0</div><div class="stat-label">Shortlisted</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-val" id="cStatHired">0</div><div class="stat-label">Hired</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Quick Actions</span></div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="showSection('postJob')">+ Post New Job</button>
+            <button class="btn btn-secondary" onclick="showSection('myJobs')">View All Postings</button>
+            <button class="btn btn-secondary" onclick="showSection('applicants')">Review Applicants</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="card-header"><span class="card-title">Recent Applications</span></div>
+          <div id="recentApps"><p style="color:var(--text-muted);font-size:0.875rem">Loading recent activity...</p></div>
+        </div>
+      </section>
+
+      <!-- POST JOB -->
+      <section id="sec-postJob" style="display:none">
+        <div style="max-width:640px">
+          <h2 style="margin-bottom:1.5rem">Post a New Job</h2>
+          <div class="card">
+            <div class="form-row">
+              <div class="form-group"><label>Job Title *</label><input id="jTitle" placeholder="e.g. Software Engineer"></div>
+              <div class="form-group"><label>Job Type *</label>
+                <select id="jType">
+                  <option value="full-time">Full-time</option>
+                  <option value="internship">Internship</option>
+                  <option value="part-time">Part-time</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Job Description *</label><textarea id="jDesc" rows="5" placeholder="Describe responsibilities, requirements, and what you're looking for..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Salary / Package</label><input id="jSalary" placeholder="e.g. 8 LPA or ₹40,000/month"></div>
+              <div class="form-group"><label>Location</label><input id="jLoc" placeholder="Mumbai / Remote / Hybrid"></div>
+            </div>
+            <div style="background:var(--bg);border-radius:8px;padding:1rem;margin-bottom:1rem">
+              <p style="font-weight:600;font-size:0.875rem;margin-bottom:0.75rem">Eligibility Criteria</p>
+              <div class="form-row">
+                <div class="form-group"><label>Minimum CGPA</label><input type="number" id="jCGPA" step="0.1" min="0" max="10" placeholder="e.g. 7.0"></div>
+                <div class="form-group"><label>Application Deadline</label><input type="date" id="jDeadline"></div>
+              </div>
+              <div class="form-group"><label>Eligible Branches (comma separated)</label><input id="jBranches" placeholder="CSE, IT, ECE, EEE"></div>
+            </div>
+            <div class="form-group"><label>Required Skills (comma separated)</label><input id="jSkills" placeholder="React, Node.js, MongoDB, Python"></div>
+            <div style="display:flex;gap:0.75rem">
+              <button class="btn btn-primary" onclick="postJob()">📤 Post Job</button>
+              <button class="btn btn-secondary" onclick="clearJobForm()">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY JOBS -->
+      <section id="sec-myJobs" style="display:none">
+        <h2 style="margin-bottom:1.5rem">My Job Postings</h2>
+        <div id="myJobsList"><p style="color:var(--text-muted)">Loading...</p></div>
+      </section>
+
+      <!-- APPLICANTS -->
+      <section id="sec-applicants" style="display:none">
+        <h2 style="margin-bottom:1.5rem">Applicants</h2>
+        <div class="card">
+          <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem">Select a job to view applicants:</p>
+          <select id="jobSelectForApps" onchange="loadApplicantsForJob(this.value)" style="width:100%;max-width:400px">
+            <option value="">-- Select a Job --</option>
+          </select>
+        </div>
+        <div id="applicantsList" style="margin-top:1rem"></div>
+      </section>
+
+      <!-- COMPANY PROFILE -->
+      <section id="sec-profile" style="display:none">
+        <div style="max-width:600px">
+          <h2 style="margin-bottom:1.5rem">Company Profile</h2>
+          <div class="card">
+            <div class="form-group"><label>Company Name *</label><input id="cpName" placeholder="Your Company Name"></div>
+            <div class="form-row">
+              <div class="form-group"><label>Industry</label><input id="cpIndustry" placeholder="e.g. Technology, Finance"></div>
+              <div class="form-group"><label>Company Size</label>
+                <select id="cpSize">
+                  <option>1-50</option><option>51-200</option><option>201-500</option><option>500+</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Website</label><input id="cpWebsite" placeholder="https://yourcompany.com"></div>
+            <div class="form-group"><label>About Company</label><textarea id="cpDesc" rows="4" placeholder="Brief description of your company..."></textarea></div>
+            <div class="form-group"><label>Location / HQ</label><input id="cpLocation" placeholder="Mumbai, Maharashtra"></div>
+            <button class="btn btn-primary" onclick="saveCompanyProfile()">Save Profile</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const API = '';
+let currentUser = null;
+let myJobs = [];
+
+window.onload = () => {
+  const user = localStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  if (!user || !token) return window.location.href = 'index.html';
+  currentUser = JSON.parse(user);
+  if (currentUser.role !== 'company') return window.location.href = 'index.html';
+  document.getElementById('compName').textContent = currentUser.name;
+  loadDashboard();
+  fetchMyJobs();
+};
+
+function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+function showSection(name) {
+  document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).style.display = 'block';
+  const map = { dashboard:0, postJob:1, myJobs:2, applicants:3, profile:4 };
+  const items = document.querySelectorAll('.sidebar-item');
+  if (map[name] !== undefined) items[map[name]].classList.add('active');
+  if (name === 'myJobs') renderMyJobs();
+  if (name === 'applicants') populateJobSelect();
+  if (name === 'profile') loadCompanyProfile();
+}
+
+async function loadDashboard() {
+  document.getElementById('cStatJobs').textContent = myJobs.length;
+  document.getElementById('recentApps').innerHTML = `<p style="color:var(--text-muted);font-size:0.875rem">Post jobs and applicants will appear here.</p>`;
+}
+
+async function fetchMyJobs() {
+  const res = await apiFetch('/api/jobs');
+  const all = await res.json();
+  myJobs = Array.isArray(all) ? all : [];
+  document.getElementById('cStatJobs').textContent = myJobs.length;
+}
+
+function renderMyJobs() {
+  const el = document.getElementById('myJobsList');
+  if (!myJobs.length) { el.innerHTML = '<div class="card"><p style="color:var(--text-muted)">No jobs posted yet. <a href="#" onclick="showSection(\'postJob\')" style="color:var(--primary)">Post your first job →</a></p></div>'; return; }
+  el.innerHTML = `<div class="job-grid">${myJobs.map(j => `
+    <div class="job-card">
+      <div class="job-title">${j.title}</div>
+      <div class="job-meta">
+        <span class="badge badge-blue">${j.type}</span>
+        <span class="badge ${j.status === 'open' ? 'badge-green' : 'badge-red'}">${j.status}</span>
+        ${j.salary ? `<span class="badge badge-amber">${j.salary}</span>` : ''}
+      </div>
+      <div class="job-footer">
+        <span>📍 ${j.location || 'TBD'}</span>
+        <span>CGPA ≥ ${j.eligibility?.minCGPA || 'Any'}</span>
+      </div>
+      <div style="margin-top:0.75rem;display:flex;gap:0.5rem">
+        <button class="btn btn-sm btn-secondary" onclick="closeJob('${j._id}')">Close Job</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function postJob() {
+  const title = document.getElementById('jTitle').value.trim();
+  if (!title) return showToast('Job title is required', 'error');
+  const body = {
+    title,
+    type: document.getElementById('jType').value,
+    description: document.getElementById('jDesc').value,
+    salary: document.getElementById('jSalary').value,
+    location: document.getElementById('jLoc').value,
+    deadline: document.getElementById('jDeadline').value || null,
+    eligibility: {
+      minCGPA: parseFloat(document.getElementById('jCGPA').value) || 0,
+      branches: document.getElementById('jBranches').value.split(',').map(b => b.trim()).filter(Boolean)
+    },
+    skills: document.getElementById('jSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+  };
+  const res = await apiFetch('/api/jobs', 'POST', body);
+  if (res.ok) {
+    showToast('Job posted successfully! ✅', 'success');
+    clearJobForm();
+    await fetchMyJobs();
+    showSection('myJobs');
+  } else {
+    const d = await res.json();
+    showToast(d.msg || 'Error posting job', 'error');
+  }
+}
+
+function clearJobForm() {
+  ['jTitle','jDesc','jSalary','jLoc','jCGPA','jDeadline','jBranches','jSkills'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('jType').value = 'full-time';
+}
+
+async function closeJob(id) {
+  const res = await apiFetch(`/api/jobs/${id}`, 'PUT', { status: 'closed' });
+  if (res.ok) { showToast('Job closed', 'success'); fetchMyJobs(); renderMyJobs(); }
+}
+
+function populateJobSelect() {
+  const sel = document.getElementById('jobSelectForApps');
+  sel.innerHTML = '<option value="">-- Select a Job --</option>' + myJobs.map(j => `<option value="${j._id}">${j.title}</option>`).join('');
+}
+
+async function loadApplicantsForJob(jobId) {
+  if (!jobId) return;
+  const el = document.getElementById('applicantsList');
+  el.innerHTML = '<p style="color:var(--text-muted)">Loading applicants...</p>';
+  const res = await apiFetch(`/api/applications/job/${jobId}`);
+  if (!res.ok) { el.innerHTML = '<div class="card"><p style="color:var(--text-muted)">No applicants found or API not set up.</p></div>'; return; }
+  const apps = await res.json();
+  if (!Array.isArray(apps) || !apps.length) { el.innerHTML = '<div class="card"><p style="color:var(--text-muted)">No applicants yet for this job.</p></div>'; return; }
+  el.innerHTML = `<div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Email</th><th>CGPA</th><th>Skills</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${apps.map(a => `<tr>
+      <td>${a.student?.user?.name || '—'}</td>
+      <td>${a.student?.user?.email || '—'}</td>
+      <td>${a.student?.cgpa || '—'}</td>
+      <td>${(a.student?.skills||[]).slice(0,3).join(', ') || '—'}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>
+        <select onchange="updateStatus('${a._id}', this.value)" style="padding:0.3rem;font-size:0.8rem;border-radius:6px">
+          <option ${a.status==='applied'?'selected':''}>applied</option>
+          <option ${a.status==='shortlisted'?'selected':''}>shortlisted</option>
+          <option ${a.status==='interviewed'?'selected':''}>interviewed</option>
+          <option ${a.status==='selected'?'selected':''}>selected</option>
+          <option ${a.status==='rejected'?'selected':''}>rejected</option>
+        </select>
+      </td>
+    </tr>`).join('')}</tbody>
+  </table></div></div>`;
+}
+
+async function updateStatus(appId, status) {
+  const res = await apiFetch(`/api/applications/${appId}`, 'PUT', { status });
+  if (res.ok) showToast(`Status updated to ${status}`, 'success');
+  else showToast('Update failed', 'error');
+}
+
+async function loadCompanyProfile() {
+  const res = await apiFetch('/api/companies/profile');
+  if (!res.ok) return;
+  const p = await res.json();
+  if (!p) return;
+  document.getElementById('cpName').value = p.companyName || '';
+  document.getElementById('cpIndustry').value = p.industry || '';
+  document.getElementById('cpWebsite').value = p.website || '';
+  document.getElementById('cpDesc').value = p.description || '';
+  document.getElementById('cpLocation').value = p.location || '';
+}
+
+async function saveCompanyProfile() {
+  const body = {
+    companyName: document.getElementById('cpName').value,
+    industry: document.getElementById('cpIndustry').value,
+    website: document.getElementById('cpWebsite').value,
+    description: document.getElementById('cpDesc').value,
+    location: document.getElementById('cpLocation').value,
+    size: document.getElementById('cpSize').value
+  };
+  const res = await apiFetch('/api/companies/profile', 'POST', body);
+  if (res.ok) showToast('Profile saved! ✅', 'success');
+  else showToast('Error saving profile', 'error');
+}
+
+async function apiFetch(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts);
+}
+
+function statusBadge(s) {
+  const map = { applied:'badge-blue', shortlisted:'badge-amber', interviewed:'badge-purple', selected:'badge-green', rejected:'badge-red' };
+  return `<span class="badge ${map[s]||'badge-blue'}">${s}</span>`;
+}
+
+function showToast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>
